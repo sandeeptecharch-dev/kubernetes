@@ -1,0 +1,30 @@
+# Part 0: Which API and which kind of object
+apiVersion: apps/v1
+kind: Deployment
+
+# Part 1: metadata - who is this object?
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx
+
+# Part 2: spec - what do I WANT? (desired state)
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx          # Deployment manages Pods that carry this label
+  template:               # Blueprint for every Pod this Deployment creates
+    metadata:
+      labels:
+        app: nginx        # Must match spec.selector.matchLabels above
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+
+# Part 3: status - you never write this.
+# Kubernetes adds it and keeps it updated (actual state).
+# See it with: kubectl get deployment nginx-deployment -o yaml

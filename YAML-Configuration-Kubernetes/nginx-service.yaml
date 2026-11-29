@@ -1,0 +1,18 @@
+# Part 0: Which API and which kind of object
+apiVersion: v1
+kind: Service
+
+# Part 1: metadata - who is this object?
+metadata:
+  name: nginx-service
+
+# Part 2: spec - what do I WANT? (desired state)
+spec:
+  selector:
+    app: nginx            # Send traffic to Pods with label app=nginx
+  ports:
+    - protocol: TCP
+      port: 80            # Port the Service listens on inside the cluster
+      targetPort: 80      # Port the container listens on (containerPort)
+
+# Part 3: status - added by Kubernetes, not by you.
