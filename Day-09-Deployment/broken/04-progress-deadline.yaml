@@ -1,0 +1,23 @@
+# TechUdaan - Day 9 BROKEN #4
+# Symptom: apply works. After about 60 seconds, "kubectl rollout status" exits
+# with an error: the deployment "exceeded its progress deadline".
+# Your job: find the condition that says so, find the cause, and recover.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+  namespace: day9
+spec:
+  replicas: 2
+  progressDeadlineSeconds: 60
+  selector:
+    matchLabels:
+      app: shop
+  template:
+    metadata:
+      labels:
+        app: shop
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpne

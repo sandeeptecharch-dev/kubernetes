@@ -1,0 +1,14 @@
+# TechUdaan - Day 9: a Service in front of the Deployment's Pods.
+# We use it to send traffic during a rollout and prove there is no downtime.
+# (Services get their own day soon. For now: one stable name -> ready Pods.)
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: day9
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80

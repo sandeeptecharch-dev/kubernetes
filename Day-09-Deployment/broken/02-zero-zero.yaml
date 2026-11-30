@@ -1,0 +1,26 @@
+# TechUdaan - Day 9 BROKEN #2
+# Symptom: kubectl apply fails with an error.
+# The author wanted "never more Pods AND never fewer Pods". Why can't that work?
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: day9
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine

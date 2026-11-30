@@ -1,0 +1,22 @@
+# TechUdaan - Day 9 BROKEN #1
+# First apply manifests/01-deployment.yaml. Then apply this file.
+# Symptom: kubectl apply fails with an error.
+# Someone "renamed" the app label from web to website.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: day9
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: website
+  template:
+    metadata:
+      labels:
+        app: website
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine

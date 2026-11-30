@@ -1,0 +1,34 @@
+# TechUdaan - Day 9 (Lab 7): the Recreate strategy.
+# Kills ALL old Pods first, then starts the new ones. Expect a gap.
+# Use it only when two versions must never run together (e.g. some DB migrations).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: day9
+  labels:
+    app: web
+  annotations:
+    kubernetes.io/change-cause: "switch to Recreate strategy"
+spec:
+  replicas: 4
+  strategy:
+    type: Recreate                 # no rollingUpdate block allowed with Recreate
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 3

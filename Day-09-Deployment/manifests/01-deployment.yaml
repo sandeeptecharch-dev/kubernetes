@@ -1,0 +1,46 @@
+# TechUdaan - Day 9: a production-style Deployment.
+# Deployment -> ReplicaSet -> Pods. You only write this file.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: day9
+  labels:
+    app: web
+  annotations:
+    kubernetes.io/change-cause: "v1: first release (nginx 1.27)"   # shown in rollout history
+spec:
+  replicas: 4
+  revisionHistoryLimit: 5          # old ReplicaSets kept for rollback (default 10)
+  progressDeadlineSeconds: 120     # mark the rollout as failed after 2 min with no progress (default 600)
+  minReadySeconds: 5               # a new Pod must stay ready 5s before it counts as available
+  strategy:
+    type: RollingUpdate            # default. The other option is Recreate
+    rollingUpdate:
+      maxSurge: 1                  # at most 1 EXTRA Pod during the update (4 -> 5)
+      maxUnavailable: 0            # never go below 4 available Pods
+  selector:
+    matchLabels:
+      app: web                     # cannot be changed after creation
+  template:                        # change anything in here = a new rollout
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          readinessProbe:          # traffic only goes to Pods that pass this
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
