@@ -1,0 +1,18 @@
+# TechUdaan - Day 6: a Pod that does its job and finishes.
+#
+# restartPolicy: Never -> when the command exits with 0, the Pod ends in
+# phase "Succeeded" (STATUS column shows "Completed").
+#
+#   kubectl apply -f pod-completed.yaml
+#   kubectl get pod hello-once
+#   kubectl logs hello-once
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hello-once
+spec:
+  restartPolicy: Never
+  containers:
+    - name: hello
+      image: busybox:1.36
+      command: ["sh", "-c", "echo 'Hello from a one-time Pod'; sleep 3; echo 'Job done'"]

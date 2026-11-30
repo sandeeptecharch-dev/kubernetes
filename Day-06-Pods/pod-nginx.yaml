@@ -1,0 +1,21 @@
+# TechUdaan - Day 6: your first Pod, written by hand.
+#
+#   kubectl apply -f pod-nginx.yaml
+#   kubectl get pod web -o wide
+#
+# A "bare" Pod like this one is great for learning, but nobody recreates it
+# if it is deleted or its node dies. From Day 8 you'll let ReplicaSets and
+# Deployments manage Pods for you.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+    tier: frontend
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27
+      ports:
+        - containerPort: 80

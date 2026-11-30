@@ -1,0 +1,16 @@
+# TechUdaan - Day 6 BREAK-FIX #1: this Pod will NOT start. On purpose.
+#
+#   kubectl apply -f pod-broken-image.yaml
+#   kubectl get pod broken-image          -> ErrImagePull / ImagePullBackOff
+#   kubectl describe pod broken-image     -> read the Events at the bottom
+#
+# Your job: find the cause from "describe", then fix this file and re-apply.
+# (Hint: some Pod fields can't be changed in place. Delete the Pod first.)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-image
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27-does-not-exist

@@ -1,0 +1,18 @@
+# TechUdaan - Day 6 BREAK-FIX #2: this Pod starts, then keeps crashing.
+#
+#   kubectl apply -f pod-crashloop.yaml
+#   kubectl get pod crashy -w             -> RESTARTS keeps going up, CrashLoopBackOff
+#   kubectl logs crashy --previous        -> logs of the container that died
+#   kubectl describe pod crashy           -> Last State: Terminated, Exit Code: 1
+#
+# The default restartPolicy is "Always", so the kubelet restarts the container
+# again and again, waiting longer each time (10s, 20s, 40s ... up to 5 min).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: crashy
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sh", "-c", "echo 'Starting app...'; sleep 5; echo 'ERROR: config file not found'; exit 1"]
