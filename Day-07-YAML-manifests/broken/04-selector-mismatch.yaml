@@ -1,0 +1,20 @@
+# TechUdaan - Day 7, Broken #4: the Deployment can't find its own Pods.
+# Try:   kubectl apply -f broken/04-selector-mismatch.yaml
+# Hint:  compare spec.selector.matchLabels with spec.template.metadata.labels
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: broken-selector
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: payments
+  template:
+    metadata:
+      labels:
+        app: payment
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27

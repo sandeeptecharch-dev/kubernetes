@@ -1,0 +1,58 @@
+# TechUdaan - Day 7: a whole app in ONE file, using "---" separators.
+# Namespace + Deployment + Service. kubectl applies them in order.
+#
+# Apply:    kubectl apply -f manifests/04-all-in-one.yaml
+# Check:    kubectl get all -n yaml-demo
+# Delete:   kubectl delete -f manifests/04-all-in-one.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: yaml-demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+  namespace: yaml-demo         # the namespace can be set inside the file
+  labels:
+    app: shop
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: shop
+  template:
+    metadata:
+      labels:
+        app: shop
+        tier: frontend
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+          env:                       # environment variables: a list of name/value
+            - name: SHOP_NAME
+              value: "TechUdaan Store"
+            - name: SHOP_CITY
+              value: "Pune"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop
+  namespace: yaml-demo
+spec:
+  selector:
+    app: shop
+  ports:
+    - port: 80
+      targetPort: 80

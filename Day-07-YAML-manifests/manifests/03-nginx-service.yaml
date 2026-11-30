@@ -1,0 +1,18 @@
+# TechUdaan - Day 7: a Service gives the nginx Pods one stable name and IP.
+#
+# Apply:    kubectl apply -f manifests/03-nginx-service.yaml
+# Check:    kubectl get endpointslices -l kubernetes.io/service-name=nginx-service
+# Open:     kubectl port-forward service/nginx-service 8080:80
+#           then http://localhost:8080
+apiVersion: v1                 # Services are in the core group, like Pods
+kind: Service
+metadata:
+  name: nginx-service
+spec:
+  type: ClusterIP              # inside the cluster only (the default)
+  selector:
+    app: nginx                 # send traffic to Pods with label app=nginx
+  ports:
+    - name: http
+      port: 80                 # the Service's own port
+      targetPort: 80           # the container's port (containerPort above)

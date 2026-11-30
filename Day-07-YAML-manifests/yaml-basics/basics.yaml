@@ -1,0 +1,57 @@
+# =====================================================================
+# TechUdaan - Day 7: YAML in 5 minutes
+# This file is NOT a Kubernetes object. It's a cheat sheet you can read
+# (and paste into an online YAML checker) to learn the syntax.
+# =====================================================================
+
+# 1. KEY: VALUE  (a space after the colon is REQUIRED)
+name: nginx
+replicas: 2
+
+# 2. NESTING = INDENTATION (always SPACES, usually 2; NEVER tabs)
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx          # "app" belongs to "labels", which belongs to "metadata"
+
+# 3. LISTS start with "- " (dash + space)
+fruits:
+  - mango
+  - banana
+
+# 4. A LIST OF MAPS (you'll see this everywhere: containers, ports, env)
+containers:
+  - name: web           # the "-" starts ONE container
+    image: nginx:1.27   # same indentation as "name" = same container
+    ports:
+      - containerPort: 80
+  - name: sidecar       # a second "-" starts a SECOND container
+    image: busybox:1.36
+
+# 5. STRINGS: quotes are usually optional...
+city: Pune
+# ...but USE QUOTES when a value could be misread:
+version: "1.10"         # without quotes, 1.10 becomes the number 1.1
+enabled: "yes"          # without quotes, some tools read yes/no/on/off as true/false
+zip: "0411"             # without quotes, a leading zero can be lost or misread
+message: "time: 10am"   # a ": " inside a value needs quotes
+
+# 6. MULTI-LINE TEXT
+script: |               # "|" keeps every line break (good for scripts, config files)
+  echo "line 1"
+  echo "line 2"
+summary: >              # ">" folds lines into one long line (good for long sentences)
+  This text is written
+  on several lines but
+  becomes one line.
+
+# 7. NUMBERS AND BOOLEANS (no quotes)
+port: 80
+debug: false
+
+# 8. INLINE (flow) STYLE: valid, but harder to read in big files
+labels-inline: {app: nginx, tier: frontend}
+list-inline: [80, 443]
+
+# 9. MULTIPLE DOCUMENTS in one file are separated by "---"
+#    (Kubernetes uses this to put a Deployment and a Service in one file.)

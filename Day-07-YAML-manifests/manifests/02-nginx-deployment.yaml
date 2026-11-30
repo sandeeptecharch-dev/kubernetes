@@ -1,0 +1,35 @@
+# TechUdaan - Day 7: a Deployment, the way real apps are run.
+# A Deployment keeps N copies of a Pod running and replaces any that die.
+#
+# Apply:    kubectl apply -f manifests/02-nginx-deployment.yaml
+# Watch:    kubectl get deployment nginx-deployment
+#           kubectl get pods -l app=nginx
+# Status:   kubectl get deployment nginx-deployment -o yaml   (scroll to "status:")
+apiVersion: apps/v1            # Deployments live in the "apps" API group
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx                 # label on the DEPLOYMENT itself
+spec:                          # ---- the Deployment's desired state ----
+  replicas: 2                  # "I want 2 Pods"
+  selector:                    # which Pods does this Deployment own?
+    matchLabels:
+      app: nginx               # MUST match the template labels below
+  template:                    # ---- the recipe for each Pod ----
+    metadata:
+      labels:
+        app: nginx             # every Pod gets this label (Service uses it too)
+    spec:                      # ---- a full Pod spec, nested inside ----
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

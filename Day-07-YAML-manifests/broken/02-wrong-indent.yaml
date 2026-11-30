@@ -1,0 +1,11 @@
+# TechUdaan - Day 7, Broken #2: valid YAML, wrong place.
+# Try:   kubectl apply -f broken/02-wrong-indent.yaml
+# Hint:  look at the indentation of "image". Which object does it belong to now?
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-indent
+spec:
+  containers:
+    - name: nginx
+  image: nginx:1.27

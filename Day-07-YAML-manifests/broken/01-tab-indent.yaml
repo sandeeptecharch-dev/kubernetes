@@ -1,0 +1,11 @@
+# TechUdaan - Day 7, Broken #1: something invisible is wrong.
+# Try:   kubectl apply -f broken/01-tab-indent.yaml
+# Hint:  the error mentions a character that "cannot start any token".
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-tab
+spec:
+  containers:
+    - name: nginx
+	image: nginx:1.27

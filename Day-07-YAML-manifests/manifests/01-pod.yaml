@@ -1,0 +1,28 @@
+# TechUdaan - Day 7: the simplest useful manifest, a single Pod.
+#
+# Apply:    kubectl apply -f manifests/01-pod.yaml
+# Inspect:  kubectl get pod hello-pod -o yaml     (look for "status:")
+# Delete:   kubectl delete -f manifests/01-pod.yaml
+apiVersion: v1                 # Pods live in the "core" API group, version v1
+kind: Pod                      # WHAT this object is
+metadata:                      # WHO it is
+  name: hello-pod              # unique name in its namespace (lowercase, -, digits)
+  labels:                      # tags: other objects use these to find this Pod
+    app: hello
+    env: learning
+  annotations:                 # notes for humans/tools; NOT used for selecting
+    techudaan.in/lesson: "day-07"
+spec:                          # what I WANT
+  containers:                  # a list: one "-" per container
+    - name: nginx
+      image: nginx:1.27        # always pin a version, never rely on "latest"
+      ports:
+        - containerPort: 80    # documents which port the app listens on
+      resources:
+        requests:              # what the scheduler reserves for this container
+          cpu: 50m             # 50 millicores = 0.05 of a CPU
+          memory: 64Mi
+        limits:                # the most it may use
+          cpu: 200m
+          memory: 128Mi
+# status:                      # NEVER write this. Kubernetes adds it.

@@ -1,0 +1,35 @@
+# TechUdaan - Day 7, Broken #5: everything applies with NO error... but traffic never arrives.
+# Try:   kubectl apply -f broken/05-service-no-endpoints.yaml
+#        kubectl get pods -l app=catalog
+#        kubectl run client --image=busybox:1.36 --rm -it --restart=Never -- wget -qO- -T 3 catalog
+# Hint:  kubectl get endpointslices -l kubernetes.io/service-name=catalog
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: catalog
+  template:
+    metadata:
+      labels:
+        app: catalog
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog
+spec:
+  selector:
+    app: catalgo
+  ports:
+    - port: 80
+      targetPort: 80
