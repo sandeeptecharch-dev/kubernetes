@@ -1,0 +1,21 @@
+# TechUdaan - Day 8 BROKEN #1
+# Symptom: kubectl apply fails with an error.
+# Your job: read the error, find the line, fix it.
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: shop
+  namespace: day8
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: shop
+  template:
+    metadata:
+      labels:
+        app: shopping
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine

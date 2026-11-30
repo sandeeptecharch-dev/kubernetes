@@ -1,0 +1,15 @@
+# TechUdaan - Day 8 (Lab 4): the surprise.
+# A plain Pod, created by hand, that happens to carry the label app=web.
+# The "web" ReplicaSet counts EVERY Pod with app=web, not just its own.
+# Apply this while the ReplicaSet is running and watch what happens.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-manual-pod
+  namespace: day8
+  labels:
+    app: web                 # <- same label as the ReplicaSet's selector
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27-alpine

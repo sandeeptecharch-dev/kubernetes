@@ -1,0 +1,21 @@
+# TechUdaan - Day 8 BROKEN #3
+# Symptom: apply SUCCEEDS. "kubectl get rs" shows DESIRED 3, CURRENT 3, READY 0.
+# Your job: find out why no Pod is ready, and why the ReplicaSet doesn't "fix" it.
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: pay
+  namespace: day8
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: pay
+  template:
+    metadata:
+      labels:
+        app: pay
+    spec:
+      containers:
+        - name: nginx
+          image: ngnix:1.27-alpine

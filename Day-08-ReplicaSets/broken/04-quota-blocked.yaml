@@ -1,0 +1,31 @@
+# TechUdaan - Day 8 BROKEN #4
+# Symptom: apply SUCCEEDS, but "kubectl get rs search" stays at CURRENT 1, never 4.
+# There are no Pending Pods. The Pods simply never appear.
+# Your job: find where the ReplicaSet reports the problem.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: tight-quota
+  namespace: day8
+spec:
+  hard:
+    pods: "1"
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: search
+  namespace: day8
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: search
+  template:
+    metadata:
+      labels:
+        app: search
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine

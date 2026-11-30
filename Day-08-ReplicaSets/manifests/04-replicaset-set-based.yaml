@@ -1,0 +1,25 @@
+# TechUdaan - Day 8 (Lab 8): set-based selectors with matchExpressions.
+# Counts Pods where app=api AND tier is either "backend" or "worker".
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: api
+  namespace: day8
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api
+    matchExpressions:
+      - key: tier
+        operator: In         # also: NotIn, Exists, DoesNotExist
+        values: ["backend", "worker"]
+  template:
+    metadata:
+      labels:
+        app: api
+        tier: backend        # satisfies both matchLabels and matchExpressions
+    spec:
+      containers:
+        - name: api
+          image: nginx:1.27-alpine

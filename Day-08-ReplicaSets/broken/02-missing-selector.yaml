@@ -1,0 +1,18 @@
+# TechUdaan - Day 8 BROKEN #2
+# Symptom: kubectl apply fails with an error.
+# Hint: in apps/v1, one field that older tutorials skip is now required.
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: cart
+  namespace: day8
+spec:
+  replicas: 2
+  template:
+    metadata:
+      labels:
+        app: cart
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine

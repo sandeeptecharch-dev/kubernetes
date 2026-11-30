@@ -1,0 +1,24 @@
+# TechUdaan - Day 8 (Lab 9): the sneak peek.
+# A Deployment creates and manages a ReplicaSet for you.
+# The ReplicaSet gets a name like web-deploy-<hash>, and each Pod gets an
+# extra "pod-template-hash" label so ReplicaSets never steal each other's Pods.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-deploy
+  namespace: day8
+  labels:
+    app: web-deploy
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web-deploy
+  template:
+    metadata:
+      labels:
+        app: web-deploy
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine

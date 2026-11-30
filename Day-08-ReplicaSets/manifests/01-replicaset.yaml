@@ -1,0 +1,30 @@
+# TechUdaan - Day 8: your first ReplicaSet.
+# "Keep exactly 3 Pods with the label app=web running. Always."
+apiVersion: apps/v1          # ReplicaSets live in the "apps" API group
+kind: ReplicaSet
+metadata:
+  name: web
+  namespace: day8
+  labels:
+    app: web                 # label on the ReplicaSet itself (for you, not for counting)
+spec:
+  replicas: 3                # DESIRED: how many Pods you want
+  selector:                  # HOW IT COUNTS: every Pod matching this is "mine"
+    matchLabels:
+      app: web
+  template:                  # RECIPE: used only when a NEW Pod is needed
+    metadata:
+      labels:
+        app: web             # must match the selector, or the API server rejects it
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
