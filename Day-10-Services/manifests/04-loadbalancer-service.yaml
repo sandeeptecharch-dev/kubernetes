@@ -1,0 +1,16 @@
+# TechUdaan - Day 10: a LoadBalancer Service.
+# On EKS / AKS / GKE: the cloud creates a real load balancer with a public IP.
+# On kind: EXTERNAL-IP stays <pending>, because there is no cloud. That's expected!
+#          (Optional: the cloud-provider-kind tool can assign one locally.)
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-lb
+  namespace: day10
+spec:
+  type: LoadBalancer
+  selector:
+    app: backend
+  ports:
+    - port: 80
+      targetPort: http

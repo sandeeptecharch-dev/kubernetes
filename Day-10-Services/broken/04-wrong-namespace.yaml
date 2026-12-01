@@ -1,0 +1,26 @@
+# TechUdaan - Day 10 BROKEN #4
+# Setup: the "backend" Service exists in namespace day10.
+# This Pod runs in namespace "day10-frontend" and calls http://backend every 3s.
+# Symptom: its logs say "Could not resolve host: backend", then "request failed".
+#   kubectl logs frontend -n day10-frontend
+# Your job: fix the URL (not the Service).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: day10-frontend
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend
+  namespace: day10-frontend
+spec:
+  containers:
+    - name: frontend
+      image: curlimages/curl:8.11.1
+      command: ["sh", "-c"]
+      args:
+        - while true; do
+            curl -sS -m 2 http://backend || echo "request failed";
+            sleep 3;
+          done

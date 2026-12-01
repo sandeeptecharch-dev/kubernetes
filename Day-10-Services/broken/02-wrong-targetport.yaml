@@ -1,0 +1,14 @@
+# TechUdaan - Day 10 BROKEN #2
+# Setup: manifests/01-backend.yaml is running.
+# Symptom: the Service HAS endpoints, but "curl http://cart" says connection refused.
+apiVersion: v1
+kind: Service
+metadata:
+  name: cart
+  namespace: day10
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 80
+      targetPort: 8080

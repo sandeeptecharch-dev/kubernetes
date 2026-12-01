@@ -1,0 +1,15 @@
+# TechUdaan - Day 10 BROKEN #1
+# Setup: manifests/01-backend.yaml is running (3 ready Pods).
+# Symptom: apply works. "curl http://orders" from the client hangs or is refused.
+#          No error anywhere. Your job: find out why the Service has no backends.
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  namespace: day10
+spec:
+  selector:
+    app: backned
+  ports:
+    - port: 80
+      targetPort: http

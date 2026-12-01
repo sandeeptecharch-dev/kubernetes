@@ -1,0 +1,15 @@
+# TechUdaan - Day 10: a NodePort Service.
+# Opens the same port on EVERY node: <any-node-IP>:30080 -> backend Pods.
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-nodeport
+  namespace: day10
+spec:
+  type: NodePort
+  selector:
+    app: backend
+  ports:
+    - port: 80                   # inside the cluster (it still gets a ClusterIP)
+      targetPort: http           # the Pod's port
+      nodePort: 30080            # on every node. Range 30000-32767. Omit to get a random one

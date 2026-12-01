@@ -1,0 +1,15 @@
+# TechUdaan - Day 10: a headless Service (clusterIP: None).
+# No virtual IP, no load balancing. DNS returns the IP of EVERY ready Pod.
+# Used by databases and StatefulSets, where clients must pick a specific Pod.
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-headless
+  namespace: day10
+spec:
+  clusterIP: None                # <- this makes it headless
+  selector:
+    app: backend
+  ports:
+    - port: 80
+      targetPort: http

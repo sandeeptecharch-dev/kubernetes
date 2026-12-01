@@ -1,0 +1,14 @@
+# TechUdaan - Day 10: a "client" Pod to test Services from INSIDE the cluster.
+# It has curl. Use it with:  kubectl exec -it client -n day10 -- sh
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  namespace: day10
+  labels:
+    app: client
+spec:
+  containers:
+    - name: client
+      image: curlimages/curl:8.11.1
+      command: ["sleep", "infinity"]

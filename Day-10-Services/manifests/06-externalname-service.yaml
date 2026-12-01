@@ -1,0 +1,11 @@
+# TechUdaan - Day 10: an ExternalName Service.
+# No Pods, no selector. Just a DNS alias (CNAME) to a name OUTSIDE the cluster.
+# Apps call "payments-api" and you can change where it points without redeploying them.
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-api
+  namespace: day10
+spec:
+  type: ExternalName
+  externalName: example.com

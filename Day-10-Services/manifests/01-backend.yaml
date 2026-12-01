@@ -1,0 +1,41 @@
+# TechUdaan - Day 10: the "backend" app. 3 nginx Pods.
+# Each Pod answers with its OWN name, so you can SEE which Pod served you.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: day10
+  labels:
+    app: backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend             # <- the Service finds Pods by THIS label
+        tier: api
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          command: ["sh", "-c"]
+          args:
+            - echo "Hello from $(hostname)" > /usr/share/nginx/html/index.html &&
+              exec nginx -g 'daemon off;'
+          ports:
+            - name: http         # a NAMED port: Services can refer to "http"
+              containerPort: 80
+          readinessProbe:        # only ready Pods get traffic from a Service
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              memory: 64Mi

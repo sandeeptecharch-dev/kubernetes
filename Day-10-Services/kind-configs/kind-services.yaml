@@ -1,0 +1,16 @@
+# TechUdaan - Day 10: a kind cluster that lets your LAPTOP reach a NodePort.
+# Maps localhost:30080 on your machine -> port 30080 on the control-plane node.
+#
+#   kind create cluster --name techudaan-svc --config kind-configs/kind-services.yaml
+#
+# Optional: you can do every lab except "open it in your browser" on any cluster.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080      # the NodePort inside the cluster
+        hostPort: 30080           # the port on your laptop
+        protocol: TCP
+  - role: worker
+  - role: worker

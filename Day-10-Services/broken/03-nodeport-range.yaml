@@ -1,0 +1,16 @@
+# TechUdaan - Day 10 BROKEN #3
+# Symptom: kubectl apply fails with an error.
+# The author wanted users to reach the app on port 8080 of every node.
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop-nodeport
+  namespace: day10
+spec:
+  type: NodePort
+  selector:
+    app: backend
+  ports:
+    - port: 80
+      targetPort: http
+      nodePort: 8080

@@ -1,0 +1,18 @@
+# TechUdaan - Day 10: a ClusterIP Service (the default type).
+# One stable name + one stable IP, inside the cluster only.
+# Anyone in the cluster can call:  http://backend  (same namespace)
+#                                  http://backend.day10  (other namespaces)
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend                  # this name becomes the DNS name
+  namespace: day10
+spec:
+  type: ClusterIP                # default; you can leave this line out
+  selector:
+    app: backend                 # send traffic to READY Pods with this label
+  ports:
+    - name: http
+      port: 80                   # the port clients call on the Service
+      targetPort: http           # the Pod's port (by name; could also be 80)
+      protocol: TCP
