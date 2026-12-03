@@ -1,0 +1,16 @@
+# TechUdaan - Day 11 BROKEN #1
+# Symptom: kubectl apply fails with an error.
+# The author wanted to record who owns this Pod and when it was released.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: label-trouble
+  namespace: day11
+  labels:
+    app: checkout
+    owner: "Sandeep Kumar"
+    released: "2026-12-03 10:30"
+spec:
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10

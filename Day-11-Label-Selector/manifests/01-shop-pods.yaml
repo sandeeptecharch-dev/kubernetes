@@ -1,0 +1,179 @@
+# TechUdaan - Day 11: the label playground.
+# 8 tiny Pods for a pretend online shop, each with 5 labels:
+#   app     = frontend | backend | db
+#   env     = prod | staging | dev
+#   tier    = web | api | data
+#   version = v1 | v2 | v3
+#   team    = storefront | payments | platform
+# Plus playground=shop, so scripts can tell them apart from other lab Pods.
+# They run the 'pause' image: it does nothing and uses almost no memory.
+# Perfect for practising selectors:  kubectl get pods -L app,env,tier,version,team
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend-prod-1
+  namespace: day11
+  labels:
+    app: frontend
+    env: prod
+    tier: web
+    version: v2
+    team: storefront
+    playground: shop
+spec:
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10
+      resources:
+        requests:
+          cpu: 5m
+          memory: 8Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend-prod-2
+  namespace: day11
+  labels:
+    app: frontend
+    env: prod
+    tier: web
+    version: v2
+    team: storefront
+    playground: shop
+spec:
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10
+      resources:
+        requests:
+          cpu: 5m
+          memory: 8Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend-dev-1
+  namespace: day11
+  labels:
+    app: frontend
+    env: dev
+    tier: web
+    version: v3
+    team: storefront
+    playground: shop
+spec:
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10
+      resources:
+        requests:
+          cpu: 5m
+          memory: 8Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backend-prod-1
+  namespace: day11
+  labels:
+    app: backend
+    env: prod
+    tier: api
+    version: v1
+    team: payments
+    playground: shop
+spec:
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10
+      resources:
+        requests:
+          cpu: 5m
+          memory: 8Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backend-prod-2
+  namespace: day11
+  labels:
+    app: backend
+    env: prod
+    tier: api
+    version: v2
+    team: payments
+    playground: shop
+spec:
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10
+      resources:
+        requests:
+          cpu: 5m
+          memory: 8Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backend-staging-1
+  namespace: day11
+  labels:
+    app: backend
+    env: staging
+    tier: api
+    version: v2
+    team: payments
+    playground: shop
+spec:
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10
+      resources:
+        requests:
+          cpu: 5m
+          memory: 8Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: db-prod-1
+  namespace: day11
+  labels:
+    app: db
+    env: prod
+    tier: data
+    version: v1
+    team: platform
+    playground: shop
+spec:
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10
+      resources:
+        requests:
+          cpu: 5m
+          memory: 8Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: db-dev-1
+  namespace: day11
+  labels:
+    app: db
+    env: dev
+    tier: data
+    version: v1
+    team: platform
+    playground: shop
+spec:
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10
+      resources:
+        requests:
+          cpu: 5m
+          memory: 8Mi

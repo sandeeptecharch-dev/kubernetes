@@ -1,0 +1,9 @@
+# TechUdaan - Day 11: a namespace just for today's labs.
+# Cleanup is one command:  kubectl delete namespace day11
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: day11
+  labels:
+    course: techudaan            # namespaces can have labels too
+    day: "11"                    # label values are strings: quote numbers

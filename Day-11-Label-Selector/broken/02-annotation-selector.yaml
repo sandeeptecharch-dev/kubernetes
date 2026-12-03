@@ -1,0 +1,25 @@
+# TechUdaan - Day 11 BROKEN #2
+# Symptom: apply works, the Pod is Running, but the Service has NO endpoints.
+#   kubectl get endpointslices -n day11 -l kubernetes.io/service-name=billing
+apiVersion: v1
+kind: Pod
+metadata:
+  name: billing
+  namespace: day11
+  annotations:
+    app: billing
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27-alpine
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing
+  namespace: day11
+spec:
+  selector:
+    app: billing
+  ports:
+    - port: 80

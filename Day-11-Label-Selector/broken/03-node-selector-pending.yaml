@@ -1,0 +1,23 @@
+# TechUdaan - Day 11 BROKEN #3
+# Symptom: apply works, but the Pods stay Pending forever.
+# There is plenty of CPU and memory in the cluster.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml-trainer
+  namespace: day11
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ml-trainer
+  template:
+    metadata:
+      labels:
+        app: ml-trainer
+    spec:
+      nodeSelector:
+        accelerator: nvidia-gpu
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10

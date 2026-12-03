@@ -1,0 +1,22 @@
+# TechUdaan - Day 11: annotations = sticky notes on an object.
+# Labels are for SELECTING. Annotations are for INFORMATION:
+# who owns it, where the docs are, which build made it, settings for tools.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: notes-demo
+  namespace: day11
+  labels:
+    app: notes-demo
+  annotations:
+    description: "Demo Pod for Day 11. Safe to delete."
+    techudaan.in/owner: "sandeep"
+    techudaan.in/oncall: "#k8s-oncall on Slack"
+    techudaan.in/build-url: "https://ci.example.com/builds/1042"
+    techudaan.in/notes: |
+      Annotation values can be long, have spaces, URLs,
+      even multiple lines. Label values can't.
+spec:
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10

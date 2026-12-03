@@ -1,0 +1,24 @@
+# TechUdaan - Day 11 BROKEN #4
+# Step 1: apply this file. It works.
+# Step 2: release v2: change BOTH "version: v1" lines to "version: v2" and apply again.
+# Symptom: step 2 fails with an error. What design mistake was made in step 1?
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reports
+  namespace: day11
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: reports
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: reports
+        version: v1
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10

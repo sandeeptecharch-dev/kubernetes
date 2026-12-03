@@ -1,0 +1,23 @@
+# TechUdaan - Day 11 (Lab 7): labels on NODES.
+# These Pods only run on nodes labelled disktype=ssd.
+# Before you label a node, they stay Pending. After, they get scheduled.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fast-cache
+  namespace: day11
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: fast-cache
+  template:
+    metadata:
+      labels:
+        app: fast-cache
+    spec:
+      nodeSelector:
+        disktype: ssd               # node must have this label
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
