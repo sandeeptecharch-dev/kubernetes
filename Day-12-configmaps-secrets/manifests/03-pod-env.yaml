@@ -1,0 +1,29 @@
+# TechUdaan - Day 12 (Lab 2): ConfigMap values as environment variables.
+# Two ways: pick ONE key (env + configMapKeyRef) or take ALL keys (envFrom).
+# The Pod prints its environment and then sleeps. Read it with:  kubectl logs env-demo -n day12
+apiVersion: v1
+kind: Pod
+metadata:
+  name: env-demo
+  namespace: day12
+spec:
+  restartPolicy: Never
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sh", "-c"]
+      args:
+        - echo "--- one key, renamed ---";
+          echo "THEME=$THEME";
+          echo "--- all keys from shop-settings ---";
+          env | grep -E "APP_|LOG_|FEATURE_|MAX_" | sort;
+          sleep 3600
+      env:
+        - name: THEME                  # the variable name inside the container
+          valueFrom:
+            configMapKeyRef:
+              name: shop-settings      # which ConfigMap
+              key: APP_COLOR           # which key in it
+      envFrom:
+        - configMapRef:
+            name: shop-settings        # every key becomes a variable

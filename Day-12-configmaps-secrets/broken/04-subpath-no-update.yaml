@@ -1,0 +1,40 @@
+# TechUdaan - Day 12 BROKEN #4
+# Step 1: apply this file. The page says "Welcome v1".
+# Step 2: change "Welcome v1" to "Welcome v2" in the ConfigMap and apply again.
+# Step 3: wait 2 minutes, then:
+#   kubectl exec deploy/banner -n day12 -- cat /usr/share/nginx/html/index.html
+# Symptom: it still says v1. Forever. Why? (Lab 4 showed that files DO update...)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: banner
+  namespace: day12
+data:
+  index.html: "Welcome v1\n"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: banner
+  namespace: day12
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: banner
+  template:
+    metadata:
+      labels:
+        app: banner
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          volumeMounts:
+            - name: banner
+              mountPath: /usr/share/nginx/html/index.html
+              subPath: index.html
+      volumes:
+        - name: banner
+          configMap:
+            name: banner

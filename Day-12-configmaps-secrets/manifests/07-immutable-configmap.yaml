@@ -1,0 +1,12 @@
+# TechUdaan - Day 12 (Lab 7): an immutable ConfigMap.
+# Once created, its data can't be changed: only deleted and recreated.
+# Protects against accidental edits, and the kubelet stops watching it (less API load).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: release-2026-12
+  namespace: day12
+immutable: true
+data:
+  RELEASE: "2026.12.1"
+  PAYMENT_PROVIDER: "upi"

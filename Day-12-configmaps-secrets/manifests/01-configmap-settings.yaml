@@ -1,0 +1,14 @@
+# TechUdaan - Day 12: a ConfigMap with simple settings (key: value).
+# These become ENVIRONMENT VARIABLES in the app (see 02 and 03).
+# Same image everywhere; only this file changes between dev, staging and prod.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-settings
+  namespace: day12
+data:                          # values are ALWAYS strings: quote numbers and booleans
+  APP_MODE: "production"
+  APP_COLOR: "blue"
+  LOG_LEVEL: "info"
+  FEATURE_UPI: "true"
+  MAX_CART_ITEMS: "20"

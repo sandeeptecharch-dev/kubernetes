@@ -1,0 +1,21 @@
+# TechUdaan - Day 12: a ConfigMap that holds whole FILES.
+# Each key becomes a file name, each value becomes the file content.
+# Mounted as a volume, these show up as real files inside the container (see 03).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shop-files
+  namespace: day12
+data:
+  index.html: |
+    <html>
+      <body style="background:#1e3a8a;color:white;font-family:sans-serif;text-align:center;padding-top:80px">
+        <h1>TechUdaan Shop</h1>
+        <p>Theme: BLUE. This page came from a ConfigMap, not from the image.</p>
+      </body>
+    </html>
+  app.properties: |
+    # app settings file, read by the app at startup
+    payment.gateway=upi
+    payment.timeout.seconds=30
+    cart.discount.percent=10
