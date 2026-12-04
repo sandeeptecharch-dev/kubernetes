@@ -1,0 +1,56 @@
+# TechUdaan - Day 14: the "catalog" app, published 2 ways.
+#   Service catalog          : normal ClusterIP -> DNS returns ONE virtual IP
+#   Service catalog-headless : clusterIP None    -> DNS returns EVERY Pod IP
+# The port is NAMED "http", so DNS also gets an SRV record for it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+  namespace: day14
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: catalog
+  template:
+    metadata:
+      labels:
+        app: catalog
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          command: ["sh", "-c"]
+          args:
+            - echo "catalog from $(hostname)" > /usr/share/nginx/html/index.html &&
+              exec nginx -g 'daemon off;'
+          ports:
+            - name: http
+              containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog
+  namespace: day14
+spec:
+  selector:
+    app: catalog
+  ports:
+    - name: http                 # named port -> SRV record _http._tcp.catalog...
+      port: 80
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-headless
+  namespace: day14
+spec:
+  clusterIP: None
+  selector:
+    app: catalog
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

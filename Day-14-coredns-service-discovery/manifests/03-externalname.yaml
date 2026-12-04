@@ -1,0 +1,11 @@
+# TechUdaan - Day 14: an ExternalName Service = a DNS alias (CNAME).
+# Apps call "payments-gateway"; CoreDNS answers "that's example.com".
+# Move the gateway later? Change this one line, redeploy nothing.
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-gateway
+  namespace: day14
+spec:
+  type: ExternalName
+  externalName: example.com

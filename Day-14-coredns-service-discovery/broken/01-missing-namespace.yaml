@@ -1,0 +1,23 @@
+# TechUdaan - Day 14 BROKEN #1
+# A Pod in ANOTHER namespace calls the catalog Service every 3 seconds.
+# Symptom: kubectl logs caller -n day14-shop  ->  "bad address"
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: day14-shop
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: caller
+  namespace: day14-shop
+spec:
+  containers:
+    - name: sh
+      image: busybox:1.36
+      command: ["sh", "-c"]
+      args:
+        - while true; do
+            wget -qO- -T 2 http://catalog.svc.cluster.local || echo "$(date +%T) request failed";
+            sleep 3;
+          done

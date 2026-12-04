@@ -1,0 +1,49 @@
+# TechUdaan - Day 14 (Lab 7): the same Pod with 3 different DNS settings.
+# Compare their /etc/resolv.conf files.
+#   dns-clusterfirst : the default. Cluster names work, outside names are forwarded.
+#   dns-default      : uses the NODE's DNS. Cluster names do NOT work. (Confusing name!)
+#   dns-custom       : None + dnsConfig. You write resolv.conf yourself.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dns-clusterfirst
+  namespace: day14
+spec:
+  dnsPolicy: ClusterFirst          # same as leaving it out
+  containers:
+    - name: sh
+      image: busybox:1.36
+      command: ["sleep", "infinity"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dns-default
+  namespace: day14
+spec:
+  dnsPolicy: Default
+  containers:
+    - name: sh
+      image: busybox:1.36
+      command: ["sleep", "infinity"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dns-custom
+  namespace: day14
+spec:
+  dnsPolicy: "None"
+  dnsConfig:
+    nameservers:
+      - 10.96.0.10                 # kind's kube-dns Service IP. Check yours: kubectl get svc -n kube-system kube-dns
+    searches:
+      - day14.svc.cluster.local
+      - svc.cluster.local
+    options:
+      - name: ndots
+        value: "2"                 # fewer wasted lookups for outside names
+  containers:
+    - name: sh
+      image: busybox:1.36
+      command: ["sleep", "infinity"]

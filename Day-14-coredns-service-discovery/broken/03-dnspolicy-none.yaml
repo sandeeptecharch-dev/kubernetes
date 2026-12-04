@@ -1,0 +1,14 @@
+# TechUdaan - Day 14 BROKEN #3
+# Symptom: kubectl apply fails with an error.
+# The author wanted full control of DNS for this Pod.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: custom-dns
+  namespace: day14
+spec:
+  dnsPolicy: "None"
+  containers:
+    - name: sh
+      image: busybox:1.36
+      command: ["sleep", "infinity"]
