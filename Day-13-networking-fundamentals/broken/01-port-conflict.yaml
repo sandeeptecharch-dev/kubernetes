@@ -1,0 +1,14 @@
+# TechUdaan - Day 13 BROKEN #1
+# Symptom: the Pod shows 1/2 READY and one container keeps restarting (CrashLoopBackOff).
+# Both containers are perfectly normal nginx images.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: two-webs
+  namespace: day13
+spec:
+  containers:
+    - name: web-a
+      image: nginx:1.27-alpine
+    - name: web-b
+      image: nginx:1.27-alpine

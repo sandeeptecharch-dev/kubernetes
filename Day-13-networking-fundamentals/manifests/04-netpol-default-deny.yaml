@@ -1,0 +1,12 @@
+# TechUdaan - Day 13 (Lab 8): default deny for incoming traffic.
+# podSelector: {} = EVERY Pod in this namespace.
+# No "ingress" rules listed = nothing is allowed IN. (Outgoing traffic is untouched.)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: day13
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress

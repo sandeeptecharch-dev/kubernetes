@@ -1,0 +1,23 @@
+# TechUdaan - Day 13 BROKEN #4
+# Security asked: "the client may only talk to whoami". This policy was applied.
+# Symptom: from client, wget to a whoami Pod IP WORKS,
+#          but wget http://whoami fails with "bad address 'whoami'".
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: client-egress-whoami-only
+  namespace: day13
+spec:
+  podSelector:
+    matchLabels:
+      role: frontend
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: whoami
+      ports:
+        - protocol: TCP
+          port: 80

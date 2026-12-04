@@ -1,0 +1,23 @@
+# TechUdaan - Day 13 BROKEN #3
+# Setup: Lab 8 step 1 is done (default-deny-ingress is applied, 05 is NOT).
+# The team applies this policy to let the frontend in.
+# Symptom: the client (role=frontend) is STILL blocked. No error anywhere.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend
+  namespace: day13
+spec:
+  podSelector:
+    matchLabels:
+      app: whoami
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              role: front-end
+      ports:
+        - protocol: TCP
+          port: 80

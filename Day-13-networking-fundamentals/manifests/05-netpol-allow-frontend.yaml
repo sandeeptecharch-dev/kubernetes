@@ -1,0 +1,22 @@
+# TechUdaan - Day 13 (Lab 8): open ONE door.
+# Pods labelled app=whoami accept traffic on port 80, only from Pods labelled role=frontend
+# in the same namespace. Policies ADD up: this is allowed on top of the default deny.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-frontend-to-whoami
+  namespace: day13
+spec:
+  podSelector:
+    matchLabels:
+      app: whoami                 # who this policy protects
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              role: frontend      # who may come in
+      ports:
+        - protocol: TCP
+          port: 80

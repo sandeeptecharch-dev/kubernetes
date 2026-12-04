@@ -1,0 +1,22 @@
+# TechUdaan - Day 13 (Lab 2): two containers, ONE network.
+# Containers in the same Pod share one IP address and one "localhost".
+# The helper container reaches nginx at http://localhost:80, no Service needed.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shared-net
+  namespace: day13
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine
+      ports:
+        - containerPort: 80
+    - name: helper
+      image: busybox:1.36
+      command: ["sh", "-c"]
+      args:
+        - while true; do
+            echo "$(date +%T) helper -> localhost:80 says $(wget -qO- http://localhost:80 | grep -o '<title>.*</title>')";
+            sleep 5;
+          done
