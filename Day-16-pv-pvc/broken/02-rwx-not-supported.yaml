@@ -1,0 +1,38 @@
+# TechUdaan - Day 16 BROKEN #2
+# The team wants 3 web Pods to share one folder for uploads.
+# Symptom: PVC Pending, Pods Pending. The StorageClass exists.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: shared-uploads
+  namespace: day16
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: standard
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: uploader
+  namespace: day16
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: uploader }
+  template:
+    metadata:
+      labels: { app: uploader }
+    spec:
+      containers:
+        - name: sh
+          image: busybox:1.36
+          command: ["sleep", "infinity"]
+          volumeMounts:
+            - { name: uploads, mountPath: /uploads }
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: shared-uploads

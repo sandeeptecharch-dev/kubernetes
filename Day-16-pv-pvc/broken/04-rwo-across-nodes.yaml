@@ -1,0 +1,44 @@
+# TechUdaan - Day 16 BROKEN #4  (needs 2+ worker nodes)
+# Two replicas, one ReadWriteOnce disk, and a rule that spreads the Pods
+# onto DIFFERENT nodes (pod anti-affinity) "for high availability".
+# Symptom: the first Pod runs; the second stays Pending forever.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ha-data
+  namespace: day16
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 500Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ha-app
+  namespace: day16
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: ha-app }
+  template:
+    metadata:
+      labels: { app: ha-app }
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels: { app: ha-app }
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: sh
+          image: busybox:1.36
+          command: ["sleep", "infinity"]
+          volumeMounts:
+            - { name: data, mountPath: /data }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: ha-data

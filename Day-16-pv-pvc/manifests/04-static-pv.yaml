@@ -1,0 +1,25 @@
+# TechUdaan - Day 16 (Lab 5): a PersistentVolume created BY HAND (static provisioning).
+# An admin says: "here is 500Mi of disk, on a node labelled techudaan/storage=yes".
+# hostPath is fine for labs only: the data lives in one folder on one node.
+# Label a node first:  kubectl label node <node-name> techudaan/storage=yes
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: manual-pv-500mi
+spec:                              # note: PVs have NO namespace
+  capacity:
+    storage: 500Mi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain    # keep the data when the claim is deleted
+  storageClassName: manual                 # a name only; no provisioner behind it
+  hostPath:
+    path: /tmp/techudaan-pv
+    type: DirectoryOrCreate
+  nodeAffinity:                            # the data is on THIS node, so Pods must run here
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: techudaan/storage
+              operator: In
+              values: ["yes"]

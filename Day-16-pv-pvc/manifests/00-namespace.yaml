@@ -1,0 +1,7 @@
+# TechUdaan - Day 16: a namespace just for today's labs.
+# Cleanup:  kubectl delete namespace day16
+# (PVs are cluster-wide, not namespaced. See the cleanup step in the README.)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: day16

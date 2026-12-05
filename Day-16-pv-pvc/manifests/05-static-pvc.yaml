@@ -1,0 +1,33 @@
+# TechUdaan - Day 16 (Lab 5): a claim that matches the hand-made PV.
+# Same storageClassName, compatible access mode, and size <= the PV's capacity.
+# Plus a Pod that uses it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: manual-claim
+  namespace: day16
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 300Mi               # asks for 300Mi, gets the whole 500Mi PV
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: manual-user
+  namespace: day16
+spec:
+  containers:
+    - name: sh
+      image: busybox:1.36
+      command: ["sh", "-c", "echo 'hello from a static PV' > /data/hello.txt; sleep infinity"]
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: manual-claim

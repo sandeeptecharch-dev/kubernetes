@@ -1,0 +1,15 @@
+# TechUdaan - Day 16 (Lab 2): a PersistentVolumeClaim = "I need 1Gi of disk".
+# You ask; the StorageClass creates the actual disk (a PV) for you: DYNAMIC provisioning.
+# kind's default StorageClass "standard" uses the local-path provisioner.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: notes-data
+  namespace: day16
+spec:
+  accessModes:
+    - ReadWriteOnce              # one NODE can mount it read-write
+  storageClassName: standard     # leave this out to use the cluster's default class
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,30 @@
+# TechUdaan - Day 16 BROKEN #1
+# Symptom: the PVC stays Pending forever, and the Pod using it too.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fast-data
+  namespace: day16
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: fast-ssd
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fast-app
+  namespace: day16
+spec:
+  containers:
+    - name: sh
+      image: busybox:1.36
+      command: ["sleep", "infinity"]
+      volumeMounts:
+        - { name: data, mountPath: /data }
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: fast-data

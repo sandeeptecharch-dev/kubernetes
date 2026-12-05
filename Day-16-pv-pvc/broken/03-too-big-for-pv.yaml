@@ -1,0 +1,15 @@
+# TechUdaan - Day 16 BROKEN #3
+# Setup: manifests/04-static-pv.yaml is applied and the PV is Available
+#        (if Lab 5's manual-claim is still bound to it, delete that first).
+# Symptom: this PVC stays Pending, even though a "manual" PV is sitting there.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: big-manual-claim
+  namespace: day16
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 2Gi

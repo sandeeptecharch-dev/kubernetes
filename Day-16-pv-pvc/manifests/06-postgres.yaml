@@ -1,0 +1,65 @@
+# TechUdaan - Day 16 (Lab 6): a real database that survives Pod deletion.
+# Deployment with 1 replica + strategy Recreate (an RWO disk can't be shared by
+# the old and new Pod during a rolling update). Password in a Secret (Day 12).
+# Real production databases usually use a StatefulSet or an operator: coming later.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-auth
+  namespace: day16
+type: Opaque
+stringData:
+  POSTGRES_USER: shop
+  POSTGRES_PASSWORD: lab-only-pg-pass
+  POSTGRES_DB: shop
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: day16
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi                 # no storageClassName: uses the default class
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: day16
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          envFrom:
+            - secretRef:
+                name: postgres-auth
+          env:
+            - name: PGDATA                       # a sub-folder inside the volume
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "shop", "-d", "shop"]
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: postgres-data
