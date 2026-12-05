@@ -1,0 +1,32 @@
+# TechUdaan - Day 15 (Lab 3): routing by HOST NAME.
+#   shop.techudaan.local -> shop
+#   blog.techudaan.local -> blog
+# One IP, one port, many websites. The controller reads the HTTP "Host" header.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: by-host
+  namespace: day15
+spec:
+  ingressClassName: traefik          # WHICH controller should handle this Ingress
+  rules:
+    - host: shop.techudaan.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: shop
+                port:
+                  number: 80
+    - host: blog.techudaan.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: blog
+                port:
+                  number: 80

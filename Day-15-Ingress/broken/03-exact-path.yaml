@@ -1,0 +1,20 @@
+# TechUdaan - Day 15 BROKEN #3
+# Symptom: /v2 works, but /v2/products and /v2/cart return 404.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api-v2
+  namespace: day15
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: v2.techudaan.local
+      http:
+        paths:
+          - path: /v2
+            pathType: Exact
+            backend:
+              service:
+                name: api
+                port:
+                  number: 80

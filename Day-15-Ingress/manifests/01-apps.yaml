@@ -1,0 +1,158 @@
+# TechUdaan - Day 15: four tiny apps behind ONE entry point.
+#   shop, api, blog : the real apps
+#   notfound        : a friendly fallback page (Lab 5)
+# Each answers every path with one line of text, so you can see WHICH app served you.
+# Services listen on port 80 and forward to the app's port 5678.
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+  namespace: day15
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: shop
+  template:
+    metadata:
+      labels:
+        app: shop
+    spec:
+      containers:
+        - name: echo
+          image: hashicorp/http-echo:1.0
+          args:
+            - "-text=SHOP: welcome to the TechUdaan store"
+            - "-listen=:5678"
+          ports:
+            - name: http
+              containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop
+  namespace: day15
+spec:
+  selector:
+    app: shop
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: day15
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: echo
+          image: hashicorp/http-echo:1.0
+          args:
+            - '-text=API: {"status":"ok","service":"api"}'
+            - "-listen=:5678"
+          ports:
+            - name: http
+              containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: day15
+spec:
+  selector:
+    app: api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blog
+  namespace: day15
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: blog
+  template:
+    metadata:
+      labels:
+        app: blog
+    spec:
+      containers:
+        - name: echo
+          image: hashicorp/http-echo:1.0
+          args:
+            - "-text=BLOG: latest posts from TechUdaan"
+            - "-listen=:5678"
+          ports:
+            - name: http
+              containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blog
+  namespace: day15
+spec:
+  selector:
+    app: blog
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notfound
+  namespace: day15
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notfound
+  template:
+    metadata:
+      labels:
+        app: notfound
+    spec:
+      containers:
+        - name: echo
+          image: hashicorp/http-echo:1.0
+          args:
+            - "-text=404: no route matched. Try /, /api or another host."
+            - "-listen=:5678"
+          ports:
+            - name: http
+              containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notfound
+  namespace: day15
+spec:
+  selector:
+    app: notfound
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

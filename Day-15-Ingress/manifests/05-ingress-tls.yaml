@@ -1,0 +1,26 @@
+# TechUdaan - Day 15 (Lab 6): HTTPS with a TLS certificate.
+# The certificate lives in a Secret of type kubernetes.io/tls (Day 12).
+# Create it first:  bash scripts/make-cert.sh
+# The controller ends TLS here ("TLS termination") and talks plain HTTP to the Pods.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: secure
+  namespace: day15
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - secure.techudaan.local
+      secretName: secure-techudaan-tls
+  rules:
+    - host: secure.techudaan.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: shop
+                port:
+                  number: 80

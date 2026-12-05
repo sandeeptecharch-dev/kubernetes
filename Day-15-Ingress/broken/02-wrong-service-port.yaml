@@ -1,0 +1,21 @@
+# TechUdaan - Day 15 BROKEN #2
+# Symptom: the Ingress exists, the shop Pods are fine,
+#          but orders.techudaan.local returns an error instead of the shop page.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: orders
+  namespace: day15
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: orders.techudaan.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: shop
+                port:
+                  number: 5678
