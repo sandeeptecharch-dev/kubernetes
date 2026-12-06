@@ -1,0 +1,18 @@
+# TechUdaan - Day 18 BROKEN #1
+# The developer wanted "128 megabytes". kubectl apply works.
+# Symptom: the container never starts (an error like RunContainerError / CreateContainerError).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tiny-memory
+  namespace: day18
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sleep", "infinity"]
+      resources:
+        requests:
+          memory: 128m
+        limits:
+          memory: 128m

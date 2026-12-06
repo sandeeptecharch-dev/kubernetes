@@ -1,0 +1,10 @@
+# TechUdaan - Day 19: 1 control plane + 3 workers, so scheduling has real choices.
+#   kind create cluster --name techudaan-sched --config kind-configs/kind-scheduling.yaml
+# Then give the workers zones and disk types:  bash scripts/setup-nodes.sh
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+  - role: worker
+  - role: worker
+  - role: worker

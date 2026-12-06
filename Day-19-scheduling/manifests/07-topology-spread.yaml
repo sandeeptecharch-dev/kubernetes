@@ -1,0 +1,31 @@
+# TechUdaan - Day 19 (Lab 7): spread Pods EVENLY across zones (and nodes).
+# zone-a has 2 workers, zone-b has 1. Without spreading, most Pods could end up in zone-a.
+#   maxSkew 1 = the busiest zone may have at most 1 more Pod than the emptiest
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: day19
+spec:
+  replicas: 6
+  selector:
+    matchLabels: { app: checkout }
+  template:
+    metadata:
+      labels: { app: checkout }
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule      # hard rule (ScheduleAnyway = soft)
+          labelSelector:
+            matchLabels: { app: checkout }
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname   # and evenly across nodes, if possible
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app: checkout }
+      containers:
+        - name: app
+          image: registry.k8s.io/pause:3.10
+          resources: { requests: { cpu: 10m, memory: 16Mi } }

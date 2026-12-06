@@ -1,0 +1,27 @@
+# TechUdaan - Day 19 BROKEN #1
+# Setup: bash scripts/setup-nodes.sh has labelled the workers.
+# Symptom: both Pods stay Pending, though 2 nodes have SSDs.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search
+  namespace: day19
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: search }
+  template:
+    metadata:
+      labels: { app: search }
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: disktype
+                    operator: In
+                    values: ["SSD"]
+      containers:
+        - name: app
+          image: registry.k8s.io/pause:3.10

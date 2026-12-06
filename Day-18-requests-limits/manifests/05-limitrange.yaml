@@ -1,0 +1,38 @@
+# TechUdaan - Day 18 (Lab 7): a LimitRange gives DEFAULTS and BOUNDS per container
+# in one namespace. Pods that forget "resources" get these filled in automatically.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: day18-team
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: container-defaults
+  namespace: day18-team
+spec:
+  limits:
+    - type: Container
+      defaultRequest:          # used when a container sets no request
+        cpu: 100m
+        memory: 64Mi
+      default:                 # used when a container sets no limit
+        cpu: 500m
+        memory: 256Mi
+      max:                     # no container may ask for more than this
+        cpu: "1"
+        memory: 512Mi
+      min:
+        cpu: 10m
+        memory: 16Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: forgetful
+  namespace: day18-team
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sleep", "infinity"]   # no resources block at all
