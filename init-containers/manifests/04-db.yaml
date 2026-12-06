@@ -1,0 +1,26 @@
+# TechUdaan - Day 23 (Lab 3): the dependency. Apply this and watch orders-api start.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: day23
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: db }
+  template:
+    metadata:
+      labels: { app: db }
+    spec:
+      containers:
+        - name: db
+          image: registry.k8s.io/pause:3.10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: day23
+spec:
+  selector: { app: db }
+  ports: [{ port: 5432 }]

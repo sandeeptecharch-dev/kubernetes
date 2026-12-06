@@ -1,0 +1,17 @@
+# TechUdaan - Day 23 BROKEN #2
+# The init container builds a custom page. The Pod is Running, no errors.
+# Symptom:  kubectl exec landing -n day23 -- wget -qO- localhost  shows the DEFAULT
+#           "Welcome to nginx!" page, not the TechUdaan page.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: landing
+  namespace: day23
+spec:
+  initContainers:
+    - name: build-page
+      image: busybox:1.36
+      command: ["sh", "-c", "mkdir -p /usr/share/nginx/html && echo '<h1>TechUdaan landing page</h1>' > /usr/share/nginx/html/index.html && echo built"]
+  containers:
+    - name: web
+      image: nginx:1.27-alpine

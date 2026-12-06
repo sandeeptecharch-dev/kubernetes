@@ -1,0 +1,26 @@
+# TechUdaan - Day 23 BROKEN #1
+# Symptom: Init:Error, then Init:CrashLoopBackOff. The app never starts.
+# Hint: kubectl logs pipeline -n day23 -c <init-container-name>
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pipeline
+  namespace: day23
+spec:
+  initContainers:
+    - name: compress-report
+      image: busybox:1.36
+      command: ["sh", "-c", "gzip -c /work/report.txt > /work/report.txt.gz && echo compressed"]
+      volumeMounts: [{ name: work, mountPath: /work }]
+    - name: generate-report
+      image: busybox:1.36
+      command: ["sh", "-c", "echo 'Total orders: 1042' > /work/report.txt && echo generated"]
+      volumeMounts: [{ name: work, mountPath: /work }]
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sh", "-c", "ls -l /work; sleep infinity"]
+      volumeMounts: [{ name: work, mountPath: /work }]
+  volumes:
+    - name: work
+      emptyDir: {}
