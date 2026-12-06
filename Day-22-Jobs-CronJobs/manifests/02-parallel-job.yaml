@@ -1,0 +1,18 @@
+# TechUdaan - Day 22 (Lab 3): 6 pieces of work, 2 at a time.
+#   completions: 6  -> the Job is done when 6 Pods have succeeded
+#   parallelism: 2  -> at most 2 Pods run at the same time
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: resize-images
+  namespace: day22
+spec:
+  completions: 6
+  parallelism: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: worker
+          image: busybox:1.36
+          command: ["sh", "-c", "echo \"$(hostname) resizing a batch of images...\"; sleep 8; echo done"]

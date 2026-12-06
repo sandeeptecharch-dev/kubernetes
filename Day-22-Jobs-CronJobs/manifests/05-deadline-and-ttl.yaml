@@ -1,0 +1,32 @@
+# TechUdaan - Day 22 (Labs 6-7): time limits and automatic cleanup.
+#   slow-export : activeDeadlineSeconds 15 -> killed after 15s total (DeadlineExceeded)
+#   quick-task  : ttlSecondsAfterFinished 30 -> the finished Job deletes ITSELF after 30s
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: slow-export
+  namespace: day22
+spec:
+  activeDeadlineSeconds: 15
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: export
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'Exporting 10 million rows...'; sleep 120; echo finished"]
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: quick-task
+  namespace: day22
+spec:
+  ttlSecondsAfterFinished: 30
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'Clearing old cache files...'; sleep 2; echo 'Done. This Job will disappear in 30s.'"]

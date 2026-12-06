@@ -1,0 +1,15 @@
+# TechUdaan - Day 22 BROKEN #1
+# Copied from a Deployment. Symptom: kubectl apply fails with an error.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate-db
+  namespace: day22
+spec:
+  template:
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: migrate
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'Running database migrations...'; sleep 3; echo done"]
