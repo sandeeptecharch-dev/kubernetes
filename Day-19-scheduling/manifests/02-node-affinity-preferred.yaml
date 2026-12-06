@@ -1,0 +1,28 @@
+# TechUdaan - Day 19 (Lab 3): node affinity, PREFERRED (a soft wish).
+# "I'd LIKE zone-b, but anywhere is OK." Scoring, not filtering.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: likes-zone-b
+  namespace: day19
+spec:
+  replicas: 6
+  selector:
+    matchLabels: { app: likes-zone-b }
+  template:
+    metadata:
+      labels: { app: likes-zone-b }
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 80                  # 1-100: how much this wish counts
+              preference:
+                matchExpressions:
+                  - key: topology.kubernetes.io/zone
+                    operator: In
+                    values: ["zone-b"]
+      containers:
+        - name: app
+          image: registry.k8s.io/pause:3.10
+          resources: { requests: { cpu: 10m, memory: 16Mi } }

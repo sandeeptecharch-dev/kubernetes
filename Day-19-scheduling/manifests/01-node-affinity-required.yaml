@@ -1,0 +1,27 @@
+# TechUdaan - Day 19 (Lab 3): node affinity, REQUIRED (a hard rule).
+# "Only run on nodes with disktype=ssd." Like nodeSelector, but with operators.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssd-db
+  namespace: day19
+spec:
+  replicas: 4
+  selector:
+    matchLabels: { app: ssd-db }
+  template:
+    metadata:
+      labels: { app: ssd-db }
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: disktype
+                    operator: In          # also: NotIn, Exists, DoesNotExist, Gt, Lt
+                    values: ["ssd"]
+      containers:
+        - name: app
+          image: registry.k8s.io/pause:3.10
+          resources: { requests: { cpu: 10m, memory: 16Mi } }

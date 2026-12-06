@@ -1,0 +1,6 @@
+# TechUdaan - Day 19: a namespace just for today's labs.
+# Cleanup:  kubectl delete namespace day19  &&  bash scripts/cleanup-nodes.sh
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: day19

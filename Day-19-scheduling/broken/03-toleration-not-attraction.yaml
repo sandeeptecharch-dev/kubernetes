@@ -1,0 +1,27 @@
+# TechUdaan - Day 19 BROKEN #3
+# Setup: Lab 5 is done (the GPU node is tainted gpu=true:NoSchedule).
+# The team added a toleration so this job "runs on the GPU node".
+# Symptom: no error at all, but the Pods are scattered across ALL workers instead of
+#          running on the GPU node. Run it a few times: where they land is just luck.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: video-encoder
+  namespace: day19
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: video-encoder }
+  template:
+    metadata:
+      labels: { app: video-encoder }
+    spec:
+      tolerations:
+        - key: gpu
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+      containers:
+        - name: app
+          image: registry.k8s.io/pause:3.10
+          resources: { requests: { cpu: 10m, memory: 16Mi } }

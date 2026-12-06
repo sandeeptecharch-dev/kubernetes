@@ -1,0 +1,19 @@
+# TechUdaan - Day 19 BROKEN #2
+# Setup: Lab 5 is done (the GPU node is tainted gpu=true:NoSchedule and labelled gpu=true).
+# Symptom: Pending: "had untolerated taint {gpu: true}". But it HAS a gpu toleration...
+apiVersion: v1
+kind: Pod
+metadata:
+  name: inference
+  namespace: day19
+spec:
+  nodeSelector:
+    gpu: "true"
+  tolerations:
+    - key: gpu
+      operator: Equal
+      value: "yes"
+      effect: NoSchedule
+  containers:
+    - name: app
+      image: registry.k8s.io/pause:3.10

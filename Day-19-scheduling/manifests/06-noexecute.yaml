@@ -1,0 +1,32 @@
+# TechUdaan - Day 19 (Lab 6): NoExecute evicts Pods that are ALREADY running.
+#   stays-30s  : tolerates the taint for 30 seconds, then is evicted
+#   stays-ever : tolerates it forever
+#   no-toleration : evicted immediately
+# All three are pinned to the node labelled techudaan/maintenance-target=yes.
+apiVersion: v1
+kind: Pod
+metadata: { name: stays-30s, namespace: day19 }
+spec:
+  nodeSelector: { techudaan/maintenance-target: "yes" }
+  tolerations:
+    - { key: maintenance, operator: Exists, effect: NoExecute, tolerationSeconds: 30 }
+  containers:
+    - { name: app, image: "registry.k8s.io/pause:3.10" }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: stays-ever, namespace: day19 }
+spec:
+  nodeSelector: { techudaan/maintenance-target: "yes" }
+  tolerations:
+    - { key: maintenance, operator: Exists, effect: NoExecute }
+  containers:
+    - { name: app, image: "registry.k8s.io/pause:3.10" }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: no-toleration, namespace: day19 }
+spec:
+  nodeSelector: { techudaan/maintenance-target: "yes" }
+  containers:
+    - { name: app, image: "registry.k8s.io/pause:3.10" }

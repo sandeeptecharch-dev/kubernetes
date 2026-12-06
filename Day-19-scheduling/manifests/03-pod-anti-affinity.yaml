@@ -1,0 +1,25 @@
+# TechUdaan - Day 19 (Lab 4): pod ANTI-affinity: "never two web Pods on the same node".
+# If one node dies, you lose at most one replica.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: day19
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels: { app: web }     # stay away from Pods like me...
+              topologyKey: kubernetes.io/hostname   # ...on the same NODE
+      containers:
+        - name: app
+          image: registry.k8s.io/pause:3.10
+          resources: { requests: { cpu: 10m, memory: 16Mi } }

@@ -1,0 +1,16 @@
+# TechUdaan - Day 19 (Lab 8): PriorityClasses. Cluster-wide, not namespaced.
+# When the cluster is full, a higher-priority Pod can PREEMPT (evict) lower ones.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: techudaan-low
+value: 1000
+preemptionPolicy: Never          # low Pods never kick anyone out
+description: "Batch jobs and experiments. First to be preempted."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: techudaan-high
+value: 100000
+description: "Customer-facing services. May preempt lower-priority Pods."

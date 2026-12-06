@@ -1,0 +1,35 @@
+# TechUdaan - Day 19 (Lab 5): taints + tolerations + affinity, the GPU-node pattern.
+# The GPU node is tainted gpu=true:NoSchedule (Lab 5 does that), so ordinary Pods stay off it.
+#   toleration   = "I'm ALLOWED on tainted nodes"
+#   nodeAffinity = "and I WANT the GPU node"
+# You need both. A toleration alone doesn't attract a Pod anywhere.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml-training
+  namespace: day19
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: ml-training }
+  template:
+    metadata:
+      labels: { app: ml-training }
+    spec:
+      tolerations:
+        - key: gpu
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: gpu
+                    operator: In
+                    values: ["true"]
+      containers:
+        - name: app
+          image: registry.k8s.io/pause:3.10
+          resources: { requests: { cpu: 10m, memory: 16Mi } }

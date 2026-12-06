@@ -1,0 +1,30 @@
+# TechUdaan - Day 19 (Lab 4): pod AFFINITY: "put each cache next to a web Pod".
+# Same node = fast local network between them.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cache
+  namespace: day19
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: cache }
+  template:
+    metadata:
+      labels: { app: cache }
+    spec:
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels: { app: web }
+              topologyKey: kubernetes.io/hostname
+        podAntiAffinity:                    # and one cache per node
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels: { app: cache }
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: app
+          image: registry.k8s.io/pause:3.10
+          resources: { requests: { cpu: 10m, memory: 16Mi } }
