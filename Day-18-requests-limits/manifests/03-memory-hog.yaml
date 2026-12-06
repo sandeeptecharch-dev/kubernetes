@@ -1,0 +1,20 @@
+# TechUdaan - Day 18 (Lab 5): memory limits KILL (OOMKilled).
+# "stress" tries to hold 150 MiB of RAM; the limit is 100Mi.
+# The kernel kills the process -> reason OOMKilled, exit code 137, restarts.
+# (Same image the official Kubernetes docs use for this demo.)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: memory-hog
+  namespace: day18
+spec:
+  containers:
+    - name: stress
+      image: polinux/stress
+      command: ["stress"]
+      args: ["--vm", "1", "--vm-bytes", "150M", "--vm-hang", "1"]
+      resources:
+        requests:
+          memory: 50Mi
+        limits:
+          memory: 100Mi

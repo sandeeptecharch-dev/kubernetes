@@ -1,0 +1,6 @@
+# TechUdaan - Day 18: a namespace just for today's labs.
+# Cleanup:  kubectl delete namespace day18 day18-team
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: day18

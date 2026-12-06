@@ -1,0 +1,42 @@
+# TechUdaan - Day 18 (Lab 6): the same app in all 3 QoS classes.
+#   qos-guaranteed : requests == limits for CPU AND memory, every container
+#   qos-burstable  : has some requests/limits, but not equal
+#   qos-besteffort : no requests or limits at all
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-guaranteed
+  namespace: day18
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sleep", "infinity"]
+      resources:
+        requests: { cpu: 100m, memory: 64Mi }
+        limits:   { cpu: 100m, memory: 64Mi }
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-burstable
+  namespace: day18
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sleep", "infinity"]
+      resources:
+        requests: { cpu: 50m, memory: 32Mi }
+        limits:   { memory: 128Mi }
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: qos-besteffort
+  namespace: day18
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sleep", "infinity"]
