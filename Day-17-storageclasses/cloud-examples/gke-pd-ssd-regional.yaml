@@ -1,0 +1,13 @@
+# Google GKE: SSD disks replicated across TWO zones. If one zone goes down,
+# the Pod can restart in the other zone with the same data. Costs more.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: pd-ssd-regional
+provisioner: pd.csi.storage.gke.io
+parameters:
+  type: pd-ssd
+  replication-type: regional-pd
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true

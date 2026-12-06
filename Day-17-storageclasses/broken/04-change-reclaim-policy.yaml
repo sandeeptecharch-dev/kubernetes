@@ -1,0 +1,13 @@
+# TechUdaan - Day 17 BROKEN #4
+# The team decides techudaan-fast should keep data from now on.
+# They edit the class and apply it again.
+# Symptom: kubectl apply fails.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: techudaan-fast
+  labels:
+    techudaan.in/tier: fast
+provisioner: rancher.io/local-path
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer

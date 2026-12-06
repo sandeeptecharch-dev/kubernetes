@@ -1,0 +1,51 @@
+# TechUdaan - Day 17 (Lab 4): three ways to (not) choose a class.
+#   no-class-field : storageClassName left OUT -> the cluster's DEFAULT class
+#   named-class    : storageClassName: techudaan-keep -> exactly that class
+#   empty-class    : storageClassName: ""  -> NO class: only binds to a hand-made PV with no class
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: no-class-field
+  namespace: day17
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 100Mi } }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: named-class
+  namespace: day17
+spec:
+  storageClassName: techudaan-keep
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 100Mi } }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: empty-class
+  namespace: day17
+spec:
+  storageClassName: ""
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 100Mi } }
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: class-tester
+  namespace: day17
+spec:
+  containers:
+    - name: sh
+      image: busybox:1.36
+      command: ["sleep", "infinity"]
+      volumeMounts:
+        - { name: a, mountPath: /a }
+        - { name: b, mountPath: /b }
+  volumes:
+    - name: a
+      persistentVolumeClaim: { claimName: no-class-field }
+    - name: b
+      persistentVolumeClaim: { claimName: named-class }

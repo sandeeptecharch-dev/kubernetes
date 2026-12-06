@@ -1,0 +1,43 @@
+# TechUdaan - Day 17: a small "menu" of StorageClasses, like a platform team offers.
+# On kind they all use the same local-path provisioner; on a cloud each would map
+# to a different disk type (see cloud-examples/).
+#
+#   techudaan-fast       : Delete     (dev/test data, gone with the PVC)
+#   techudaan-keep       : Retain     (data you can't lose)
+#   techudaan-expandable : allowVolumeExpansion: true (PVCs may ask to grow)
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: techudaan-fast
+  labels:
+    techudaan.in/tier: fast
+  annotations:
+    techudaan.in/description: "Fast node-local disk. Deleted with the PVC. For dev and caches."
+provisioner: rancher.io/local-path        # WHO creates the disk
+reclaimPolicy: Delete                     # what happens when the PVC is deleted
+volumeBindingMode: WaitForFirstConsumer   # WHEN: wait for a Pod, then build on its node
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: techudaan-keep
+  labels:
+    techudaan.in/tier: protected
+  annotations:
+    techudaan.in/description: "Kept after the PVC is deleted. For databases and anything precious."
+provisioner: rancher.io/local-path
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: techudaan-expandable
+  labels:
+    techudaan.in/tier: fast
+  annotations:
+    techudaan.in/description: "Allows PVC resize requests. The driver must also support resizing!"
+provisioner: rancher.io/local-path
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true

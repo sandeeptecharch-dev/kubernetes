@@ -1,0 +1,52 @@
+# TechUdaan - Day 17 (Lab 2): one PVC from each class, and one Pod that uses all three.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cache-data
+  namespace: day17
+spec:
+  storageClassName: techudaan-fast
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 200Mi } }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: orders-db
+  namespace: day17
+spec:
+  storageClassName: techudaan-keep
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 500Mi } }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uploads
+  namespace: day17
+spec:
+  storageClassName: techudaan-expandable
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 300Mi } }
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shop-app
+  namespace: day17
+spec:
+  containers:
+    - name: sh
+      image: busybox:1.36
+      command: ["sh", "-c", "echo cache > /cache/c.txt; echo order-1 > /db/orders.txt; echo pic > /uploads/p.txt; sleep infinity"]
+      volumeMounts:
+        - { name: cache,   mountPath: /cache }
+        - { name: db,      mountPath: /db }
+        - { name: uploads, mountPath: /uploads }
+  volumes:
+    - name: cache
+      persistentVolumeClaim: { claimName: cache-data }
+    - name: db
+      persistentVolumeClaim: { claimName: orders-db }
+    - name: uploads
+      persistentVolumeClaim: { claimName: uploads }

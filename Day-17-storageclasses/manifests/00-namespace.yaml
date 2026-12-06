@@ -1,0 +1,6 @@
+# TechUdaan - Day 17: a namespace just for today's labs.
+# Cleanup: see the README (StorageClasses and some PVs are cluster-wide).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: day17

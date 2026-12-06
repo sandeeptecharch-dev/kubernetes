@@ -1,0 +1,13 @@
+# AWS EKS: EFS shared file system (ReadWriteMany). Needs the "Amazon EFS CSI driver"
+# and an existing EFS file system. Each PVC gets its own access point.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: efs-shared
+provisioner: efs.csi.aws.com
+parameters:
+  provisioningMode: efs-ap
+  fileSystemId: fs-0123456789abcdef0     # <- your EFS file system ID
+  directoryPerms: "700"
+reclaimPolicy: Delete
+volumeBindingMode: Immediate             # EFS is reachable from every zone

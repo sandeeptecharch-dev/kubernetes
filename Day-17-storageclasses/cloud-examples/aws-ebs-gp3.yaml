@@ -1,0 +1,16 @@
+# AWS EKS: EBS gp3 disks, encrypted. Needs the "Amazon EBS CSI driver" add-on.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: ebs-gp3
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"   # make it the default (only one!)
+provisioner: ebs.csi.aws.com
+parameters:
+  type: gp3
+  iops: "3000"            # gp3 baseline; you pay extra above it
+  throughput: "125"       # MiB/s, gp3 baseline
+  encrypted: "true"       # add kmsKeyId: <arn> to use your own key
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer   # create the disk in the Pod's availability zone
+allowVolumeExpansion: true

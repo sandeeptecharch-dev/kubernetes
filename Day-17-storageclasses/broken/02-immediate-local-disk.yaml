@@ -1,0 +1,20 @@
+# TechUdaan - Day 17 BROKEN #2
+# Someone wanted disks created "right away", without waiting for a Pod.
+# Symptom: the PVC stays Pending with ProvisioningFailed events.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: techudaan-immediate
+provisioner: rancher.io/local-path
+reclaimPolicy: Delete
+volumeBindingMode: Immediate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: eager-data
+  namespace: day17
+spec:
+  storageClassName: techudaan-immediate
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 100Mi } }
