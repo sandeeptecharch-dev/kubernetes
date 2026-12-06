@@ -1,0 +1,18 @@
+# TechUdaan - Day 21 BROKEN #1
+# Security says: "the audit agent MUST run on EVERY node, including the control plane."
+# Symptom: kubectl get ds audit-agent  ->  DESIRED 2 on a 3-node cluster. No error.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: audit-agent
+  namespace: day21
+spec:
+  selector:
+    matchLabels: { app: audit-agent }
+  template:
+    metadata:
+      labels: { app: audit-agent }
+    spec:
+      containers:
+        - name: agent
+          image: registry.k8s.io/pause:3.10

@@ -1,0 +1,23 @@
+# TechUdaan - Day 21 BROKEN #4
+# Step 1: apply this file and wait for the Pods.
+# Step 2: ship v2:  kubectl set image ds/metrics-agent agent=nginx:1.28-alpine -n day21
+# Symptom: the DaemonSet now says 1.28, but every Pod still runs 1.27. Nothing rolls.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: metrics-agent
+  namespace: day21
+spec:
+  updateStrategy:
+    type: OnDelete
+  selector:
+    matchLabels: { app: metrics-agent }
+  template:
+    metadata:
+      labels: { app: metrics-agent }
+    spec:
+      containers:
+        - name: agent
+          image: nginx:1.27-alpine
+          resources:
+            requests: { cpu: 5m, memory: 16Mi }

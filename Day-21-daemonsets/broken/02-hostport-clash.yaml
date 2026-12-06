@@ -1,0 +1,23 @@
+# TechUdaan - Day 21 BROKEN #2
+# Setup: manifests/06-node-exporter-hostnetwork.yaml is running (it uses port 9101 on every node).
+# A second team deploys their own exporter.
+# Symptom: every Pod of this DaemonSet is Pending.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: team-exporter
+  namespace: day21
+spec:
+  selector:
+    matchLabels: { app: team-exporter }
+  template:
+    metadata:
+      labels: { app: team-exporter }
+    spec:
+      containers:
+        - name: exporter
+          image: busybox:1.36
+          command: ["sh", "-c", "mkdir -p /www; echo team > /www/index.html; httpd -f -p 9101 -h /www"]
+          ports:
+            - containerPort: 9101
+              hostPort: 9101

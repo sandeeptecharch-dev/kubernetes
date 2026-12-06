@@ -1,0 +1,6 @@
+# TechUdaan - Day 21: a namespace just for today's labs.
+# Cleanup:  kubectl delete namespace day21  (and remove node labels: see the README)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: day21
