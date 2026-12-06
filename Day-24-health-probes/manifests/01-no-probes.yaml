@@ -1,0 +1,31 @@
+# TechUdaan - Day 24 (Lab 1): an app with NO probes.
+# A tiny web server: /index.html, /livez, /readyz are just files in /www.
+# Delete a file and that page returns 404, so you can "break" the app on demand.
+# Without probes, Kubernetes only knows the PROCESS is running, not that it WORKS.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-noprobe
+  namespace: day24
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: shop-noprobe }
+  template:
+    metadata:
+      labels: { app: shop-noprobe }
+    spec:
+      containers:
+        - name: web
+          image: busybox:1.36
+          command: ["sh", "-c", 'mkdir -p /www; echo ok > /www/livez; echo ok > /www/readyz; echo "hello from $(hostname)" > /www/index.html; echo "web server up on :8080"; exec httpd -f -p 8080 -h /www']
+          ports: [{ name: http, containerPort: 8080 }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop-noprobe
+  namespace: day24
+spec:
+  selector: { app: shop-noprobe }
+  ports: [{ port: 80, targetPort: http }]

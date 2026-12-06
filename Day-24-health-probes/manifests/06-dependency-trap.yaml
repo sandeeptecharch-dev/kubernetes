@@ -1,0 +1,80 @@
+# TechUdaan - Day 24 (Lab 6): the CASCADING FAILURE trap.
+# Both apps depend on the "db" Service.
+#   shop-bad  : checks the database in its LIVENESS probe  -> db down = every Pod restarts, again and again
+#   shop-good : checks the database in its READINESS probe -> db down = Pods stop taking traffic, no restarts
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: day24
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: db }
+  template:
+    metadata:
+      labels: { app: db }
+    spec:
+      containers:
+        - name: db
+          image: registry.k8s.io/pause:3.10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: day24
+spec:
+  selector: { app: db }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-bad
+  namespace: day24
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: shop-bad }
+  template:
+    metadata:
+      labels: { app: shop-bad }
+    spec:
+      containers:
+        - name: web
+          image: busybox:1.36
+          command: ["sh", "-c", 'mkdir -p /www; echo ok > /www/livez; echo ok > /www/readyz; echo "hello from $(hostname)" > /www/index.html; echo "web server up on :8080"; exec httpd -f -p 8080 -h /www']
+          livenessProbe:                       # ❌ checks something OUTSIDE the container
+            exec:
+              command: ["nslookup", "db.day24.svc.cluster.local"]
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-good
+  namespace: day24
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: shop-good }
+  template:
+    metadata:
+      labels: { app: shop-good }
+    spec:
+      containers:
+        - name: web
+          image: busybox:1.36
+          command: ["sh", "-c", 'mkdir -p /www; echo ok > /www/livez; echo ok > /www/readyz; echo "hello from $(hostname)" > /www/index.html; echo "web server up on :8080"; exec httpd -f -p 8080 -h /www']
+          livenessProbe:                       # ✅ only "am I alive?"
+            httpGet: { path: /livez, port: 8080 }
+            periodSeconds: 5
+          readinessProbe:                      # ✅ "can I serve right now?" includes the dependency
+            exec:
+              command: ["nslookup", "db.day24.svc.cluster.local"]
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 2

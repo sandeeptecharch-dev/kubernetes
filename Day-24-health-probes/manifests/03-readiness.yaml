@@ -1,0 +1,36 @@
+# TechUdaan - Day 24 (Lab 3): a READINESS probe: "should this Pod get traffic right now?"
+# Fails -> the Pod is taken OUT of the Service's endpoints. Nothing is restarted.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-ready
+  namespace: day24
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: shop-ready }
+  template:
+    metadata:
+      labels: { app: shop-ready }
+    spec:
+      containers:
+        - name: web
+          image: busybox:1.36
+          command: ["sh", "-c", 'mkdir -p /www; echo ok > /www/livez; echo ok > /www/readyz; echo "hello from $(hostname)" > /www/index.html; echo "web server up on :8080"; exec httpd -f -p 8080 -h /www']
+          ports: [{ name: http, containerPort: 8080 }]
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 3
+            failureThreshold: 1       # out after 1 failure
+            successThreshold: 1       # back in after 1 success
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop-ready
+  namespace: day24
+spec:
+  selector: { app: shop-ready }
+  ports: [{ port: 80, targetPort: http }]

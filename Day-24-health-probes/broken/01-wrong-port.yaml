@@ -1,0 +1,19 @@
+# TechUdaan - Day 24 BROKEN #1
+# Symptom: the app works for a few seconds, then restarts. RESTARTS keeps climbing,
+#          then CrashLoopBackOff. The app logs show nothing wrong.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: catalog
+  namespace: day24
+spec:
+  containers:
+    - name: web
+      image: busybox:1.36
+      command: ["sh", "-c", 'mkdir -p /www; echo ok > /www/livez; echo ok > /www/readyz; echo "hello from $(hostname)" > /www/index.html; echo "web server up on :8080"; exec httpd -f -p 8080 -h /www']
+      livenessProbe:
+        httpGet:
+          path: /livez
+          port: 80
+        periodSeconds: 5
+        failureThreshold: 2

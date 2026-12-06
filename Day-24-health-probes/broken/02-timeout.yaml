@@ -1,0 +1,18 @@
+# TechUdaan - Day 24 BROKEN #2
+# The health check script works when you run it by hand (it takes about 2 seconds).
+# Symptom: the container is restarted every ~15 seconds, forever.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: reports
+  namespace: day24
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sh", "-c", "echo 'reports service running'; sleep infinity"]
+      livenessProbe:
+        exec:
+          command: ["sh", "-c", "sleep 2; echo healthy"]
+        periodSeconds: 5
+        failureThreshold: 3
