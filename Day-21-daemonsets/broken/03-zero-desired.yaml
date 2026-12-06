@@ -1,0 +1,19 @@
+# TechUdaan - Day 21 BROKEN #3
+# Symptom: the DaemonSet exists, DESIRED 0, CURRENT 0. Not a single Pod. No error.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: disk-monitor
+  namespace: day21
+spec:
+  selector:
+    matchLabels: { app: disk-monitor }
+  template:
+    metadata:
+      labels: { app: disk-monitor }
+    spec:
+      nodeSelector:
+        node-type: storage
+      containers:
+        - name: monitor
+          image: registry.k8s.io/pause:3.10

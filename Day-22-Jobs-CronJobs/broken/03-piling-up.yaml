@@ -1,0 +1,20 @@
+# TechUdaan - Day 22 BROKEN #3
+# A nightly backup was changed to run "every minute" for testing. Each backup takes 3 minutes.
+# Symptom: after a few minutes, kubectl get pods shows 3, 4, 5 backup Pods running AT ONCE,
+#          all writing to the same place. The database is getting slower and slower.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-backup
+  namespace: day22
+spec:
+  schedule: "*/1 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: backup
+              image: busybox:1.36
+              command: ["sh", "-c", "echo \"backup $(date +%T) started\"; sleep 180; echo done"]

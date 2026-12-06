@@ -1,0 +1,29 @@
+# TechUdaan - Day 23 (Lab 7): init containers vs a NATIVE SIDECAR, in one Pod.
+#   log-shipper : initContainer with restartPolicy: Always = a sidecar.
+#                 Starts FIRST and keeps running next to the app.
+#   prepare     : a normal init container. Runs once, after the sidecar has started.
+#   app         : writes log lines to a shared file; the sidecar "ships" them.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-with-sidecar
+  namespace: day23
+spec:
+  initContainers:
+    - name: log-shipper
+      image: busybox:1.36
+      restartPolicy: Always                 # <- native sidecar
+      command: ["sh", "-c", "touch /logs/app.log; tail -F /logs/app.log | sed 's/^/[shipped] /'"]
+      volumeMounts: [{ name: logs, mountPath: /logs }]
+    - name: prepare
+      image: busybox:1.36
+      command: ["sh", "-c", "echo 'preparing...' >> /logs/app.log; sleep 3; echo 'prepared' >> /logs/app.log"]
+      volumeMounts: [{ name: logs, mountPath: /logs }]
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sh", "-c", "i=0; while true; do i=$((i+1)); echo \"order #$i processed\" >> /logs/app.log; sleep 4; done"]
+      volumeMounts: [{ name: logs, mountPath: /logs }]
+  volumes:
+    - name: logs
+      emptyDir: {}

@@ -1,0 +1,26 @@
+# TechUdaan - Day 23 BROKEN #4
+# Setup: manifests/04-db.yaml is applied (the "db" Service exists in namespace day23).
+# This app lives in ANOTHER namespace and waits for the database.
+# Symptom: Init:0/1 forever. Logs: "waiting for db..." every 3 seconds, though db is up.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: day23-billing
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: billing
+  namespace: day23-billing
+spec:
+  initContainers:
+    - name: wait-for-db
+      image: busybox:1.36
+      command: ["sh", "-c"]
+      args:
+        - until nslookup db > /dev/null 2>&1; do echo "$(date +%T) waiting for db..."; sleep 3; done;
+          echo "db found"
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sh", "-c", "echo 'billing started'; sleep infinity"]

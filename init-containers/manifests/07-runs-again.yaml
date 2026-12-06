@@ -1,0 +1,39 @@
+# TechUdaan - Day 23 (Lab 6): init containers can run MORE THAN ONCE.
+# This init appends a line to a file on a PVC every time it runs.
+# Delete the Pod a few times and count the lines. Make real init steps IDEMPOTENT.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: seed-data
+  namespace: day23
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 50Mi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seeder
+  namespace: day23
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: seeder }
+  template:
+    metadata:
+      labels: { app: seeder }
+    spec:
+      initContainers:
+        - name: seed
+          image: busybox:1.36
+          command: ["sh", "-c", "echo \"INSERT INTO courses VALUES ('Kubernetes')  -- run at $(date +%T)\" >> /data/seed.sql; echo seeded"]
+          volumeMounts: [{ name: data, mountPath: /data }]
+      containers:
+        - name: app
+          image: busybox:1.36
+          command: ["sh", "-c", "echo \"seed.sql now has $(wc -l < /data/seed.sql) line(s):\"; cat /data/seed.sql; sleep infinity"]
+          volumeMounts: [{ name: data, mountPath: /data }]
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: seed-data }

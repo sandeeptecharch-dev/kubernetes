@@ -1,0 +1,25 @@
+# TechUdaan - Day 22 (Lab 4): an INDEXED Job: each Pod gets its own number (0..3).
+# Use the index to split work: "Pod 0 handles A-F, Pod 1 handles G-L, ..."
+# Kubernetes sets JOB_COMPLETION_INDEX in each Pod.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: exam-results
+  namespace: day22
+spec:
+  completions: 4
+  parallelism: 4
+  completionMode: Indexed
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: worker
+          image: busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - SHARDS="A-F G-L M-R S-Z";
+              set -- $SHARDS;
+              i=0; for s in "$@"; do [ $i -eq $JOB_COMPLETION_INDEX ] && MINE=$s; i=$((i+1)); done;
+              echo "Pod index $JOB_COMPLETION_INDEX publishing results for students $MINE";
+              sleep 5; echo "index $JOB_COMPLETION_INDEX done"

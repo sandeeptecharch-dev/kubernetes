@@ -1,0 +1,22 @@
+# TechUdaan - Day 22 (Broken #4 fix): a Job with a NATIVE sidecar.
+# A sidecar declared as an initContainer with restartPolicy: Always keeps running
+# alongside the main container, and is stopped automatically when the main one finishes,
+# so the Job can complete. (Native sidecars are built into recent Kubernetes versions.)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: upload-with-sidecar
+  namespace: day22
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: log-shipper              # the sidecar
+          image: busybox:1.36
+          restartPolicy: Always          # <- this makes it a native sidecar
+          command: ["sh", "-c", "while true; do echo shipping logs...; sleep 5; done"]
+      containers:
+        - name: upload                   # the real work
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'Uploading invoices...'; sleep 10; echo 'Upload complete'"]

@@ -1,0 +1,59 @@
+# TechUdaan - Day 20: your first StatefulSet.
+#   - a HEADLESS Service "web" gives each Pod a DNS name: web-0.web, web-1.web, ...
+#   - Pods are named web-0, web-1, web-2 and created IN ORDER
+#   - volumeClaimTemplates gives EACH Pod its own PVC: data-web-0, data-web-1, ...
+# Each Pod writes a note to its own disk the first time it starts, and a line every
+# time it restarts, so you can see that the disk follows the Pod's NAME.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: day20
+spec:
+  clusterIP: None                  # headless: required for per-Pod DNS names
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 80
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: web
+  namespace: day20
+spec:
+  serviceName: web                 # the headless Service above
+  replicas: 3
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          command: ["sh", "-c"]
+          args:
+            - f=/usr/share/nginx/html/index.html;
+              [ -f $f ] || echo "I am $(hostname). My disk was created at $(date +%T)." > $f;
+              echo "  ...started again at $(date +%T) with IP $(hostname -i)" >> $f;
+              exec nginx -g 'daemon off;'
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 3
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/nginx/html
+  volumeClaimTemplates:            # one PVC PER Pod, named <template>-<pod>: data-web-0 ...
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 100Mi

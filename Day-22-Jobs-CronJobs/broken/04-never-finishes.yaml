@@ -1,0 +1,19 @@
+# TechUdaan - Day 22 BROKEN #4
+# The upload finishes in 10 seconds (check the logs of the "upload" container).
+# Symptom: the Job never completes. The Pod stays Running forever, COMPLETIONS 0/1.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: upload-invoices
+  namespace: day22
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: upload
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'Uploading invoices...'; sleep 10; echo 'Upload complete'"]
+        - name: log-shipper
+          image: busybox:1.36
+          command: ["sh", "-c", "while true; do echo shipping logs...; sleep 5; done"]

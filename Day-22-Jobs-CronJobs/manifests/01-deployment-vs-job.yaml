@@ -1,0 +1,35 @@
+# TechUdaan - Day 22 (Lab 1): the SAME short task, as a Deployment and as a Job.
+# The task prints a report and exits with code 0 ("success").
+#   Deployment: restartPolicy is always "Always" -> it restarts forever -> CrashLoopBackOff
+#   Job:        runs until it succeeds once -> Completed
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report-deploy
+  namespace: day22
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: report-deploy }
+  template:
+    metadata:
+      labels: { app: report-deploy }
+    spec:
+      containers:
+        - name: report
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'Generating sales report...'; sleep 3; echo 'Total orders: 1042. Done!'"]
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: report-job
+  namespace: day22
+spec:
+  template:
+    spec:
+      restartPolicy: Never           # Jobs allow only Never or OnFailure
+      containers:
+        - name: report
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'Generating sales report...'; sleep 3; echo 'Total orders: 1042. Done!'"]

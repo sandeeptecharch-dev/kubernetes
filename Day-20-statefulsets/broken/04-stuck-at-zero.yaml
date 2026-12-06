@@ -1,0 +1,34 @@
+# TechUdaan - Day 20 BROKEN #4
+# Symptom: 3 replicas wanted, but only kafka-0 exists: Running, READY 0/1.
+# kafka-1 and kafka-2 never appear. No error on the StatefulSet.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka
+  namespace: day20
+spec:
+  clusterIP: None
+  selector: { app: kafka }
+  ports: [{ port: 80 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kafka
+  namespace: day20
+spec:
+  serviceName: kafka
+  replicas: 3
+  selector:
+    matchLabels: { app: kafka }
+  template:
+    metadata:
+      labels: { app: kafka }
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.27-alpine
+          readinessProbe:
+            tcpSocket:
+              port: 9092
+            periodSeconds: 3

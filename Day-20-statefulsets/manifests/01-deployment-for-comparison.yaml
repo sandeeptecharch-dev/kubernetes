@@ -1,0 +1,18 @@
+# TechUdaan - Day 20 (Lab 1): the same app as a Deployment, to compare.
+# Random Pod names, no per-Pod DNS name, no per-Pod disk.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-deploy
+  namespace: day20
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: web-deploy }
+  template:
+    metadata:
+      labels: { app: web-deploy }
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine

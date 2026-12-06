@@ -1,0 +1,40 @@
+# TechUdaan - Day 22 (Lab 9): what if a run is still going when the next one is due?
+# Each run takes 150s, but the schedule fires every minute.
+#   backup-forbid  : Forbid  -> skip the new run while one is still running
+#   backup-replace : Replace -> kill the running one, start the new one
+# (The default, Allow, lets runs pile up on top of each other: see Broken #3.)
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-forbid
+  namespace: day22
+spec:
+  schedule: "*/1 * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: backup
+              image: busybox:1.36
+              command: ["sh", "-c", "echo \"backup started $(date +%T)\"; sleep 150; echo done"]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-replace
+  namespace: day22
+spec:
+  schedule: "*/1 * * * *"
+  concurrencyPolicy: Replace
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: backup
+              image: busybox:1.36
+              command: ["sh", "-c", "echo \"backup started $(date +%T)\"; sleep 150; echo done"]

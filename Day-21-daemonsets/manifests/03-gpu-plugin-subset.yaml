@@ -1,0 +1,22 @@
+# TechUdaan - Day 21 (Lab 4): a DaemonSet for SOME nodes only.
+# Runs only where the node is labelled hardware=gpu, like a real GPU device plugin.
+# Label a node and a Pod appears; remove the label and it goes away.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: gpu-plugin
+  namespace: day21
+spec:
+  selector:
+    matchLabels: { app: gpu-plugin }
+  template:
+    metadata:
+      labels: { app: gpu-plugin }
+    spec:
+      nodeSelector:
+        hardware: gpu
+      containers:
+        - name: plugin
+          image: registry.k8s.io/pause:3.10
+          resources:
+            requests: { cpu: 5m, memory: 8Mi }

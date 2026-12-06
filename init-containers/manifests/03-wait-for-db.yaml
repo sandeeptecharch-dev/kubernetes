@@ -1,0 +1,30 @@
+# TechUdaan - Day 23 (Lab 3): the most common init container: WAIT for a dependency.
+# The app must not start until the "db" Service exists in DNS.
+# Until then the Pod sits in Init:0/1, and the app never crash-loops.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  namespace: day23
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: orders-api }
+  template:
+    metadata:
+      labels: { app: orders-api }
+    spec:
+      initContainers:
+        - name: wait-for-db
+          image: busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - until nslookup db.day23.svc.cluster.local > /dev/null 2>&1; do
+                echo "$(date +%T) waiting for db...";
+                sleep 3;
+              done;
+              echo "db is resolvable, starting the app"
+      containers:
+        - name: api
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'orders-api started and connected to db'; sleep infinity"]
