@@ -1,0 +1,21 @@
+# TechUdaan - Day 20 BROKEN #1
+# Symptom: the Pods are Running, but from the client:
+#   kubectl exec client -n day20 -- nslookup cache-0.cache.day20.svc.cluster.local
+# fails with NXDOMAIN / "can't find".
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cache
+  namespace: day20
+spec:
+  serviceName: cache
+  replicas: 2
+  selector:
+    matchLabels: { app: cache }
+  template:
+    metadata:
+      labels: { app: cache }
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.27-alpine

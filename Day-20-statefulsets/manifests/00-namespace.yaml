@@ -1,0 +1,6 @@
+# TechUdaan - Day 20: a namespace just for today's labs.
+# Cleanup: see the README (StatefulSet PVCs are kept on purpose and must be deleted separately).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: day20

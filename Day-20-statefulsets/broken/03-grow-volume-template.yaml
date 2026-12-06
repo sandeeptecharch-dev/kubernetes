@@ -1,0 +1,44 @@
+# TechUdaan - Day 20 BROKEN #3
+# Setup: manifests/02-statefulset.yaml is applied (storage: 100Mi).
+# The disks are filling up, so someone changes 100Mi to 500Mi and applies THIS file.
+# Symptom: kubectl apply fails with "Forbidden: updates to statefulset spec ...".
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: web
+  namespace: day20
+spec:
+  serviceName: web
+  replicas: 3
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          command: ["sh", "-c"]
+          args:
+            - f=/usr/share/nginx/html/index.html;
+              [ -f $f ] || echo "I am $(hostname). My disk was created at $(date +%T)." > $f;
+              echo "  ...started again at $(date +%T) with IP $(hostname -i)" >> $f;
+              exec nginx -g 'daemon off;'
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 3
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/nginx/html
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 500Mi
